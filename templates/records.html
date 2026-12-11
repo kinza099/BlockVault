@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Evidence Records{% endblock %}
+{% block page_heading %}Registered Evidence Records{% endblock %}
+
+{% block content %}
+<div class="bv-card mb-4">
+  <form method="GET" action="{{ url_for('records_page') }}" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small text-secondary">Search by Evidence ID or Filename</label>
+      <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search EV-... or filename..." />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small text-secondary">Filter by Category</label>
+      <select name="category" class="form-select">
+        <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+        {% for cat in evidence_categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-info text-dark fw-semibold flex-grow-1">
+        <i class="fa-solid fa-filter me-1"></i>Filter
+      </button>
+      <a href="{{ url_for('records_page') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="bv-card">
+  {% if records %}
+  <div class="table-responsive">
+    <table class="table table-dark-bv align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Evidence ID</th>
+          <th>Filename</th>
+          <th>Category</th>
+          <th>Registration Date</th>
+          <th>SHA-256 Hash</th>
+          <th>Investigator Wallet</th>
+          <th>Transaction Hash</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="bv-mono small text-info">{{ r.evidence_id }}</td>
+          <td>{{ r.filename }}</td>
+          <td><span class="badge bg-secondary bg-opacity-25 text-light">{{ r.category }}</span></td>
+          <td class="small text-secondary">{{ r.registration_timestamp }}</td>
+          <td class="bv-mono small">
+            {{ r.file_hash[:12] }}...
+            <button type="button" class="btn btn-link btn-sm text-info p-0 ms-1" onclick="copyText('{{ r.file_hash }}', this)" title="Copy Full Hash">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </td>
+          <td class="bv-mono small">{{ r.wallet_address[:8] }}...{{ r.wallet_address[-4:] }}</td>
+          <td class="bv-mono small">
+            <a href="{{ sepolia_explorer_base }}/tx/{{ r.transaction_hash }}" target="_blank" class="text-info text-decoration-none">
+              {{ r.transaction_hash[:10] }}... <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i>
+            </a>
+          </td>
+          <td>
+            {% if r.latest_status == 'AUTHENTIC' %}
+              <span class="bv-pill bv-pill-green">AUTHENTIC</span>
+            {% elif r.latest_status == 'TAMPERED' %}
+              <span class="bv-pill bv-pill-red">TAMPERED</span>
+            {% else %}
+              <span class="bv-pill bv-pill-cyan">REGISTERED</span>
+            {% endif %}
+          </td>
+          <td>
+            <button type="button" class="btn btn-sm btn-outline-info" onclick="openEvidenceModal('{{ r.evidence_id }}')">
+              <i class="fa-solid fa-eye me-1"></i>Details
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-secondary mb-0">No matching evidence records found.</p>
+  {% endif %}
+</div>
+
+<!-- Evidence Details Modal -->
+<div class="modal fade" id="evidenceDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark border border-info border-opacity-25">
+      <div class="modal-header border-secondary border-opacity-25">
+        <h5 class="modal-title text-info"><i class="fa-solid fa-file-shield me-2"></i>Evidence Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <div class="row g-3">
+          <div class="col-md-8 d-flex flex-column gap-2">
+            <div><span class="text-secondary">Evidence ID:</span> <strong id="modalEvId" class="bv-mono text-info"></strong></div>
+            <div><span class="text-secondary">Filename:</span> <span id="modalFilename"></span></div>
+            <div><span class="text-secondary">Category:</span> <span id="modalCategory"></span></div>
+            <div><span class="text-secondary">Description:</span> <span id="modalDesc"></span></div>
+            <div><span class="text-secondary">SHA-256 Hash:</span><div id="modalHash" class="bv-mono text-success"></div></div>
+            <div><span class="text-secondary">Investigator Wallet:</span><div id="modalWallet" class="bv-mono"></div></div>
+            <div><span class="text-secondary">Transaction Hash:</span><div id="modalTx" class="bv-mono"></div></div>
+          </div>
+          <div class="col-md-4 text-center">
+            <img id="modalQr" src="" alt="QR Code" class="img-fluid rounded border border-info p-2 bg-white" style="max-width: 165px;" />
+            <div class="text-secondary mt-2">Scan to Verify</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-secondary border-opacity-25">
+        <a id="modalTxLink" href="#" target="_blank" class="btn btn-sm btn-outline-info">View on Etherscan</a>
+        <a id="modalVerifyLink" href="#" class="btn btn-sm btn-info text-dark fw-semibold">Verify This Evidence</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

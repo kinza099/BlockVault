@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Verification Reports{% endblock %}
+{% block page_heading %}Downloadable PDF Verification Reports{% endblock %}
+
+{% block content %}
+<div class="bv-card">
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <h5 class="mb-0"><i class="fa-solid fa-file-pdf text-info me-2"></i>Generated Forensic Verification Reports</h5>
+    <a href="{{ url_for('verify_page') }}" class="btn btn-sm btn-info text-dark fw-semibold">
+      <i class="fa-solid fa-plus me-1"></i>New Verification
+    </a>
+  </div>
+
+  {% if verifications %}
+  <div class="table-responsive">
+    <table class="table table-dark-bv align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Report #</th>
+          <th>Evidence ID</th>
+          <th>Filename</th>
+          <th>Category</th>
+          <th>Result</th>
+          <th>Verified At</th>
+          <th>PDF Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in verifications %}
+        <tr>
+          <td class="bv-mono">#{{ v.verification_id }}</td>
+          <td class="bv-mono small text-info">{{ v.evidence_id }}</td>
+          <td>{{ v.filename or 'N/A' }}</td>
+          <td>{{ v.category or 'N/A' }}</td>
+          <td>
+            {% if v.verification_status == 'AUTHENTIC' %}
+              <span class="bv-pill bv-pill-green">AUTHENTIC</span>
+            {% else %}
+              <span class="bv-pill bv-pill-red">TAMPERED</span>
+            {% endif %}
+          </td>
+          <td class="small text-secondary">{{ v.verification_timestamp }}</td>
+          <td>
+            <a href="{{ url_for('download_report', verification_id=v.verification_id) }}" class="btn btn-sm btn-outline-info">
+              <i class="fa-solid fa-download me-1"></i>Download PDF
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-secondary mb-0">No verification reports available yet. Verify an evidence file first to generate a downloadable PDF report.</p>
+  {% endif %}
+</div>
+{% endblock %}

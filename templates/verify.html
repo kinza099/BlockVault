@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Verify Evidence{% endblock %}
+{% block page_heading %}Verify Digital Evidence Integrity{% endblock %}
+
+{% block content %}
+<div id="verifyAlertBox"></div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="bv-card">
+      <h5 class="mb-3"><i class="fa-solid fa-magnifying-glass-chart text-info me-2"></i>Submit Evidence for Verification</h5>
+      <form id="verifyEvidenceForm">
+        <div class="mb-3">
+          <label for="verifyEvidenceId" class="form-label small">Evidence ID</label>
+          <input type="text" id="verifyEvidenceId" class="form-control bv-mono" value="{{ prefill_id }}" placeholder="e.g. EV-20261211-A1B2C3" required />
+        </div>
+
+        <div class="mb-3">
+          <label for="verifyFileInput" class="form-label small">Upload Evidence File to Verify</label>
+          <input type="file" id="verifyFileInput" class="form-control" accept=".pdf,.txt,.docx,.jpg,.jpeg,.png,.log" required />
+          <div class="form-text text-secondary">A fresh SHA-256 hash will be computed from the file contents and compared against Sepolia.</div>
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="recordVerifyOnChain" />
+          <label class="form-check-label small text-secondary" for="recordVerifyOnChain">
+            Also log verification event on-chain via MetaMask (<code class="text-info">verifyEvidence</code>)
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-info text-dark fw-bold w-100 py-2">
+          <i class="fa-solid fa-shield-halved me-2"></i>Verify Integrity Against Blockchain
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="bv-card h-100">
+      <h5 class="mb-3"><i class="fa-solid fa-clipboard-check text-info me-2"></i>Verification Result</h5>
+      <div id="verifyResultBox" class="d-none">
+        <div id="verifyStatusBanner" class="alert"></div>
+
+        <div class="small d-flex flex-column gap-2">
+          <div><span class="text-secondary">Category:</span> <strong id="resCategory"></strong></div>
+          <div><span class="text-secondary">Investigator Wallet:</span><div id="resInvestigator" class="bv-mono"></div></div>
+          <div><span class="text-secondary">Original Blockchain Hash:</span><div id="resOriginalHash" class="bv-mono text-info"></div></div>
+          <div><span class="text-secondary">Newly Generated File Hash:</span><div id="resCurrentHash" class="bv-mono text-warning"></div></div>
+        </div>
+
+        <div class="mt-4">
+          <a id="downloadPdfReportBtn" href="#" class="btn btn-outline-info w-100">
+            <i class="fa-solid fa-file-pdf me-2"></i>Download PDF Verification Report
+          </a>
+        </div>
+      </div>
+      <div class="text-secondary small">
+        Enter an Evidence ID and upload the file to compare its cryptographic SHA-256 hash with the immutable Ethereum Sepolia record.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

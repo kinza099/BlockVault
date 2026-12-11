@@ -1,0 +1,25 @@
+# Python & Flask
+__pycache__/
+*.py[cod]
+.env
+venv/
+.venv/
+
+# SQLite database & staging
+instance/*.db
+instance/staging/
+
+# User-uploaded evidence, generated reports & QR codes (keep .gitkeep)
+uploads/*
+!uploads/.gitkeep
+reports/*
+!reports/.gitkeep
+static/qrcodes/*
+!static/qrcodes/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

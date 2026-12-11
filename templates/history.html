@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Activity History{% endblock %}
+{% block page_heading %}Evidence &amp; Verification History{% endblock %}
+
+{% block content %}
+<div class="alert alert-info small bg-info bg-opacity-10 border-info border-opacity-25 text-light mb-4">
+  <i class="fa-solid fa-circle-info me-2 text-info"></i>
+  This audit log tracks off-chain application events (registrations &amp; verification attempts) alongside on-chain Sepolia transaction references where applicable.
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="bv-card h-100">
+      <h5 class="mb-3"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>Application Activity Timeline</h5>
+      {% if activities %}
+      <div class="d-flex flex-column gap-2">
+        {% for act in activities %}
+        <div class="p-3 rounded border border-secondary border-opacity-25 bg-dark bg-opacity-25">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="badge {% if 'TAMPERED' in act.activity_type %}bg-danger{% elif 'AUTHENTIC' in act.activity_type %}bg-success{% else %}bg-info text-dark{% endif %}">
+              {{ act.activity_type }}
+            </span>
+            <small class="text-secondary">{{ act.activity_timestamp }}</small>
+          </div>
+          <div class="bv-mono small text-info">{{ act.evidence_id }}</div>
+          <div class="small text-light mt-1">{{ act.details }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-secondary mb-0">No activity recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="bv-card h-100">
+      <h5 class="mb-3"><i class="fa-solid fa-shield-halved text-info me-2"></i>Verification Attempts</h5>
+      {% if verifications %}
+      <div class="table-responsive">
+        <table class="table table-dark-bv align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Evidence ID</th>
+              <th>Result</th>
+              <th>Timestamp</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in verifications %}
+            <tr>
+              <td class="bv-mono small text-info">{{ v.evidence_id }}</td>
+              <td>
+                {% if v.verification_status == 'AUTHENTIC' %}
+                  <span class="bv-pill bv-pill-green">AUTHENTIC</span>
+                {% else %}
+                  <span class="bv-pill bv-pill-red">TAMPERED</span>
+                {% endif %}
+              </td>
+              <td class="small text-secondary">{{ v.verification_timestamp }}</td>
+              <td>
+                <a href="{{ url_for('download_report', verification_id=v.verification_id) }}" class="btn btn-sm btn-outline-info">
+                  <i class="fa-solid fa-file-pdf"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-secondary mb-0">No verification attempts logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
